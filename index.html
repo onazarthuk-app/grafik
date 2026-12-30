@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЛІДБОРД — підлога та двері</title>
+<style>
+:root{
+  --red:#c8102e; --red-dk:#9d0c24; --red-soft:#fdeced;
+  --g900:#17191c; --g700:#3c4044; --g500:#6b7076; --g300:#c9ccd1;
+  --g150:#e6e8ea; --g80:#f2f3f5; --white:#fff;
+  --bg:var(--g80); --panel:var(--white); --ink:var(--g900); --muted:var(--g500);
+  --line:var(--g150); --shadow:0 1px 2px rgba(23,25,28,.06),0 4px 14px rgba(23,25,28,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#141619; --panel:#1c1f23; --ink:#eceef0; --muted:#8e949b;
+         --line:#2b2f34; --g80:#22262b; --g150:#2b2f34; --g300:#4a5058;
+         --red-soft:#3a171c; --shadow:0 1px 2px rgba(0,0,0,.4); }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font:14.5px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;
+  -webkit-font-smoothing:antialiased}
+
+/* ---------- shell ---------- */
+header{position:sticky;top:0;z-index:30;background:var(--panel);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:14px;padding:0 18px;height:58px}
+.logo{display:flex;align-items:center;gap:9px;user-select:none}
+.logo svg{display:block}
+.logo b{font-size:15.5px;font-weight:750;letter-spacing:.14em}
+.logo span{font-size:10.5px;color:var(--muted);letter-spacing:.11em;
+  text-transform:uppercase;display:block;margin-top:-3px;font-weight:600}
+.spacer{flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--g300);background:var(--panel);
+  color:var(--ink);padding:7px 14px;border-radius:6px;font-weight:550;
+  transition:border-color .12s,background .12s}
+button:hover{border-color:var(--g500)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button.primary:hover{background:var(--red-dk);border-color:var(--red-dk)}
+button.icon{border:none;background:none;color:var(--muted);padding:3px 6px;
+  font-size:15px;line-height:1;border-radius:5px}
+button.icon:hover{background:var(--g80);color:var(--red)}
+button.sm{padding:4px 10px;font-size:12.5px}
+
+nav{background:var(--panel);border-bottom:1px solid var(--line);
+  padding:0 18px;display:flex;gap:2px;position:sticky;top:58px;z-index:29;overflow-x:auto}
+nav button{border:none;background:none;border-radius:0;padding:11px 15px;
+  color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--red);border-bottom-color:var(--red)}
+nav .count{display:inline-block;margin-left:6px;background:var(--g80);
+  border-radius:999px;padding:1px 7px;font-size:11px;color:var(--muted)}
+nav button[aria-selected=true] .count{background:var(--red-soft);color:var(--red)}
+main{padding:18px;max-width:1560px;margin:0 auto}
+
+/* ---------- blocks ---------- */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+  padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g300)}
+.card.accent::before{background:var(--red)}
+.card .k{font-size:10.5px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.07em;font-weight:700}
+.card .v{font-size:26px;font-weight:700;margin-top:3px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--muted);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;
+  box-shadow:var(--shadow);margin-bottom:18px}
+.panel-h{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;gap:10px}
+.panel-h h3{margin:0;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.panel-b{padding:16px}
+.panel-b.flush{padding:0}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);padding:9px 11px;background:var(--g80);
+  border-bottom:1px solid var(--line);white-space:nowrap;font-weight:700;
+  position:sticky;top:0}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--red)}
+td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover td{background:var(--g80)}
+tbody tr.row-due td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+.wrap{overflow-x:auto}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{font-size:12px;color:var(--muted)}
+
+.pill{display:inline-block;padding:2.5px 9px;border-radius:5px;font-size:11.5px;
+  font-weight:700;letter-spacing:.01em;white-space:nowrap}
+.st-new{background:var(--red);color:#fff}
+.st-measured{background:var(--red-soft);color:var(--red)}
+.st-sent{background:var(--g700);color:#fff}
+.st-work{background:var(--g150);color:var(--g700)}
+.st-won{background:#1f6f45;color:#fff}
+.st-lost{background:var(--g80);color:var(--muted);border:1px solid var(--g300)}
+@media (prefers-color-scheme: dark){ .st-work{color:var(--ink)} }
+
+label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;
+  font-weight:650;text-transform:uppercase;letter-spacing:.04em}
+input,select,textarea{font:inherit;width:100%;padding:7px 10px;
+  border:1px solid var(--g300);border-radius:6px;background:var(--panel);color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--red);outline-offset:-1px;border-color:var(--red)}
+textarea{min-height:66px;resize:vertical}
+input[type=checkbox]{width:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:13px;margin:0 0 14px}
+legend{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--red);font-weight:750;padding:0 6px}
+
+dialog{border:1px solid var(--line);border-radius:11px;padding:0;background:var(--panel);
+  color:var(--ink);max-width:780px;width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(23,25,28,.5)}
+.dlg-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;
+  align-items:center;gap:10px;background:var(--g80)}
+.dlg-head strong{font-size:14px}
+.dlg-body{padding:18px;max-height:66vh;overflow-y:auto}
+.dlg-foot{padding:13px 18px;border-top:1px solid var(--line);display:flex;
+  gap:9px;justify-content:flex-end;background:var(--g80)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+pre{background:var(--g80);border:1px solid var(--line);border-radius:7px;padding:14px;
+  font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:0}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.filters > div{min-width:140px}
+.empty{text-align:center;padding:48px 16px;color:var(--muted)}
+.empty strong{display:block;color:var(--ink);margin-bottom:4px}
+.bar{display:block;height:5px;background:var(--g150);border-radius:3px;overflow:hidden;margin-top:6px;width:100%}
+.bar > i{display:block;height:100%;background:var(--red)}
+.due{color:var(--red);font-weight:700}
+.banner{display:flex;gap:10px;align-items:center;background:var(--red-soft);
+  border:1px solid var(--red);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+.banner b{color:var(--red)}
+.log{font-size:12.5px;border-left:2px solid var(--line);padding-left:12px;margin-top:4px}
+.log div{padding:3px 0;color:var(--muted)}
+.log b{color:var(--ink);font-weight:600}
+.row-split{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+  border-bottom:1px solid var(--line);align-items:center}
+.row-split:last-child{border:none}
+@media(max-width:700px){ main{padding:12px} header{padding:0 12px} nav{padding:0 8px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-label="Лідборд">
+      <rect width="40" height="40" rx="8" fill="#c8102e"/>
+      <rect x="11" y="7" width="13" height="20" rx="1.6" fill="#fff"/>
+      <circle cx="21" cy="17.5" r="1.35" fill="#c8102e"/>
+      <rect x="7" y="28.6" width="26" height="2.3" rx="1" fill="#fff" opacity=".95"/>
+      <rect x="7" y="32.2" width="26" height="2.3" rx="1" fill="#fff" opacity=".6"/>
+      <rect x="26.5" y="11" width="6.5" height="13" rx="1.2" fill="#fff" opacity=".45"/>
+    </svg>
+    <div><b>ЛІДБОРД</b><span>підлога та двері</span></div>
+  </div>
+  <span class="spacer"></span>
+  <button class="sm" id="btnImport">Імпорт</button>
+  <button class="sm" id="btnExport">Експорт CSV</button>
+  <button class="primary" id="btnNew">+ Новий лід</button>
+</header>
+
+<nav role="tablist" id="nav"></nav>
+<main><div id="view"></div></main>
+
+<dialog id="dlg"><form method="dialog">
+  <div class="dlg-head"><strong id="dlgTitle"></strong></div>
+  <div class="dlg-body" id="dlgBody"></div>
+  <div class="dlg-foot">
+    <button value="cancel">Скасувати</button>
+    <button class="primary" value="save">Зберегти</button>
+  </div>
+</form></dialog>
+
+<dialog id="dlg2"><form method="dialog">
+  <div class="dlg-head"><strong id="dlg2Title"></strong></div>
+  <div class="dlg-body" id="dlg2Body"></div>
+  <div class="dlg-foot" id="dlg2Foot">
+    <button class="primary" value="copy">Скопіювати</button>
+    <button value="close">Закрити</button>
+  </div>
+</form></dialog>
+
+<script>
+"use strict";
+const KEY='leadboard_v2';
+const STATUSES=[['new','Новий','st-new'],['measured','Замір зроблено','st-measured'],
+  ['sent','Передано','st-sent'],['work','У роботі','st-work'],
+  ['won','Купив','st-won'],['lost','Відмова','st-lost']];
+const SOURCES=['Чат ЖК','Прораб','Дизайнер','OLX','Google реклама','Google профіль',
+  'Facebook група','Рекомендація','Магазин','Інше'];
+const GOODS=['Двері','Підлога','Двері + підлога'];
+const LOCK_DAYS=90;
+
+let S={leads:[],rate:5,shops:['Двері Центр','ПідлогаPro'],broken:false,seeded:false};
+let tab='dash', sort={k:'nextDate',d:1}, filters={status:'',source:'',shop:'',q:''};
+
+/* ---------- storage ---------- */
+function load(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const p=JSON.parse(raw);
+      S.leads=Array.isArray(p.leads)?p.leads:[];
+      S.rate=typeof p.rate==='number'?p.rate:5;
+      S.shops=Array.isArray(p.shops)?p.shops:S.shops;
+      S.seeded=!!p.seeded;}
+  }catch(e){S.broken=true;}
+  if(!S.seeded && !S.leads.length){ S.leads=demo(); S.seeded=true; save(); }
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify({leads:S.leads,rate:S.rate,shops:S.shops,seeded:S.seeded}));}
+  catch(e){S.broken=true;}
+}
+
+/* ---------- utils ---------- */
+const uid=()=>'L'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>new Date().toISOString().slice(0,10);
+const shift=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);};
+const money=n=>(Math.round(n)||0).toLocaleString('uk-UA')+' ₴';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const stMeta=k=>STATUSES.find(s=>s[0]===k)||STATUSES[0];
+const isOpen=l=>!['won','lost'].includes(l.status);
+const isSent=l=>['sent','work','won','lost'].includes(l.status);
+const days=d=>d?Math.floor((Date.parse(today())-Date.parse(d))/864e5):null;
+const comm=l=>{const sum=Number(l.dealSum)||Number(l.quoteSum)||0;
+  return Math.round(sum*((Number(l.rate)||S.rate)/100));};
+const partnerCut=l=>Math.round(comm(l)*(Number(l.partnerPct)||0)/100);
+function nextNum(){return String(S.leads.reduce((a,l)=>Math.max(a,parseInt(l.num,10)||0),0)+1).padStart(3,'0');}
+function logAdd(l,text){ (l.log=l.log||[]).unshift({d:today(),t:text}); }
+
+/* ---------- demo ---------- */
+function demo(){
+  const mk=o=>Object.assign({id:uid(),log:[{d:o.date||today(),t:'Лід створено'}],paid:false,demo:true},o);
+  return [
+    mk({num:'001',date:shift(-18),name:'Олена Ковальчук',phone:'+380 67 412 33 18',
+      zk:'ЖК Avalon Magnolia, Пасічна',area:'62',goods:'Двері + підлога',doors:'5',
+      source:'Чат ЖК',partner:'',partnerPct:'',stage:'Штукатурка і стяжка готові',
+      budget:'до 85 тис., цього тижня',quoteSum:'78500',shop:'Двері Центр',manager:'Ігор',
+      status:'won',measureDate:shift(-15),sentDate:shift(-14),dealSum:'81200',rate:'5',
+      nextStep:'',nextDate:'',note:'Двері: 800×2000 — 3 шт (праві), 700×2000 — 2 шт (ліві).\nСтіна 120 мм. Ламінат 48 м² + плінтус 52 м.п.'}),
+    mk({num:'002',date:shift(-11),name:'Андрій Гнатюк',phone:'+380 98 220 71 04',
+      zk:'ЖК Viking Hills, Щурата',area:'84',goods:'Двері',doors:'6',
+      source:'Прораб',partner:'Прораб Тарас',partnerPct:'20',stage:'Чистова штукатурка',
+      budget:'преміум, 100–130 тис.',quoteSum:'124000',shop:'Двері Центр',manager:'Ігор',
+      status:'work',measureDate:shift(-9),sentDate:shift(-8),dealSum:'',rate:'5',
+      nextStep:'Нагадати менеджеру, клієнт обирає шпон',nextDate:shift(-1),
+      note:'Приховані короби, 4 шт 800×2100 + 2 шт 700×2100. Дружина вирішує колір.'}),
+    mk({num:'003',date:shift(-6),name:'Марія Соколовська',phone:'+380 63 884 12 90',
+      zk:'ЖК Шенген, Залізнична',area:'48',goods:'Підлога',doors:'',
+      source:'OLX',partner:'',partnerPct:'',stage:'Стяжка сохне, 2 тижні',
+      budget:'економ, до 35 тис.',quoteSum:'31800',shop:'ПідлогаPro',manager:'Наталя',
+      status:'sent',measureDate:shift(-4),sentDate:shift(-3),dealSum:'',rate:'4',
+      nextStep:'Передзвонити, чи був контакт із магазину',nextDate:today(),
+      note:'Вініл 42 м², перепад 8 мм у коридорі — потрібна нівелірка.'}),
+    mk({num:'004',date:shift(-3),name:'Ігор Левицький',phone:'+380 50 731 55 27',
+      zk:'ЖК Велика Британія, Стрийська',area:'71',goods:'Двері + підлога',doors:'4',
+      source:'Дизайнер',partner:'Дизайнер Юля',partnerPct:'15',stage:'Проєкт готовий, ремонт стартує',
+      budget:'середній+, 90 тис.',quoteSum:'',shop:'',manager:'',
+      status:'measured',measureDate:shift(-1),sentDate:'',dealSum:'',rate:'',
+      nextStep:'Порахувати і передати в магазин',nextDate:today(),
+      note:'Дизайнерка дала креслення. Двері під фарбування RAL 9003.'}),
+    mk({num:'005',date:today(),name:'Тарас Мельник',phone:'+380 73 109 46 62',
+      zk:'ЖК Greenville Park, Сихів',area:'55',goods:'Двері',doors:'4',
+      source:'Рекомендація',partner:'',partnerPct:'',stage:'Питає заздалегідь, ключі в лютому',
+      budget:'не визначився',quoteSum:'',shop:'',manager:'',
+      status:'new',measureDate:'',sentDate:'',dealSum:'',rate:'',
+      nextStep:'Домовитись на замір',nextDate:shift(1),
+      note:'Порадила Олена Ковальчук (лід 001).'}),
+  ];
+}
+
+/* ---------- derived ---------- */
+function kpis(){
+  const L=S.leads, won=L.filter(l=>l.status==='won'), sent=L.filter(isSent);
+  const earned=won.reduce((a,l)=>a+comm(l),0);
+  const unpaid=won.filter(l=>!l.paid).reduce((a,l)=>a+comm(l),0);
+  const pipeline=L.filter(isOpen).reduce((a,l)=>a+(Number(l.quoteSum)||0),0);
+  return {open:L.filter(isOpen).length,sent:sent.length,won:won.length,
+    conv:sent.length?Math.round(won.length/sent.length*100):0,
+    earned,unpaid,pipeline,
+    avg:won.length?earned/won.length:0,
+    owed:won.reduce((a,l)=>a+(l.partnerPaid?0:partnerCut(l)),0)};
+}
+const dueList=()=>S.leads.filter(l=>isOpen(l)&&l.nextDate&&l.nextDate<=today());
+const staleList=()=>S.leads.filter(l=>['sent','work'].includes(l.status)&&l.sentDate&&days(l.sentDate)>=10);
+const noNext=()=>S.leads.filter(l=>isOpen(l)&&!l.nextDate);
+const lockSoon=()=>S.leads.filter(l=>['sent','work'].includes(l.status)&&l.sentDate
+  &&LOCK_DAYS-days(l.sentDate)<=14&&LOCK_DAYS-days(l.sentDate)>=0);
+
+/* ---------- render ---------- */
+const TABS=[['dash','Огляд'],['leads','Ліди'],['today','Сьогодні'],
+  ['money','Гроші'],['partners','Партнери'],['stats','Аналітика'],['set','Налаштування']];
+function renderNav(){
+  const n=dueList().length+staleList().length;
+  document.getElementById('nav').innerHTML=TABS.map(([k,t])=>
+    `<button role="tab" aria-selected="${tab===k}" data-tab="${k}">${t}${
+      k==='today'&&n?`<span class="count">${n}</span>`:''}</button>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+}
+function render(){
+  renderNav();
+  let h='';
+  if(S.broken) h+=`<div class="banner"><b>Увага.</b> Браузер не зберігає дані локально — робіть «Експорт CSV» після кожної сесії.</div>`;
+  h+= tab==='dash'?viewDash():tab==='leads'?viewLeads():tab==='today'?viewToday()
+    :tab==='money'?viewMoney():tab==='partners'?viewPartners()
+    :tab==='stats'?viewStats():viewSettings();
+  document.getElementById('view').innerHTML=h;
+  bind();
+}
+
+function cardsHTML(){
+  const k=kpis();
+  return `<div class="cards">
+    <div class="card accent"><div class="k">В роботі</div><div class="v">${k.open}</div>
+      <div class="s">потенціал ${money(k.pipeline)}</div></div>
+    <div class="card"><div class="k">Передано</div><div class="v">${k.sent}</div>
+      <div class="s">купили ${k.won}</div></div>
+    <div class="card"><div class="k">Конверсія</div><div class="v">${k.conv}%</div>
+      <div class="bar"><i style="width:${k.conv}%"></i></div></div>
+    <div class="card accent"><div class="k">Зароблено</div><div class="v">${money(k.earned)}</div>
+      <div class="s">чекає виплати ${money(k.unpaid)}</div></div>
+    <div class="card"><div class="k">Середній відсоток</div><div class="v">${money(k.avg)}</div>
+      <div class="s">з однієї угоди</div></div>
+  </div>`;
+}
+
+function viewDash(){
+  let h=cardsHTML();
+  const due=dueList(), stale=staleList(), lock=lockSoon();
+  if(due.length||stale.length)
+    h+=`<div class="banner"><b>${due.length+stale.length}</b>&nbsp;ліда потребують дії сьогодні —
+      вкладка «Сьогодні».</div>`;
+  if(lock.length)
+    h+=`<div class="banner"><b>${lock.length}</b>&nbsp;ліда добігають 90-денного закріплення за магазином.
+      Якщо угода зірветься — ведіть клієнта в інший магазин.</div>`;
+
+  h+=`<div class="panel"><div class="panel-h"><h3>Воронка</h3></div><div class="panel-b">`;
+  const total=S.leads.length||1;
+  for(const [k,t,c] of STATUSES){
+    const n=S.leads.filter(l=>l.status===k).length;
+    h+=`<div class="row-split"><span><span class="pill ${c}">${t}</span></span>
+      <span style="flex:1;max-width:420px;display:block"><span class="bar"><i style="width:${Math.round(n/total*100)}%"></i></span></span>
+      <span class="num"><strong>${n}</strong></span></div>`;
+  }
+  h+=`</div></div>`;
+
+  const recent=[...S.leads].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,5);
+  h+=`<div class="panel"><div class="panel-h"><h3>Останні ліди</h3></div>
+    <div class="panel-b flush"><div class="wrap"><table><thead><tr>
+    <th>№</th><th>Клієнт</th><th>Об'єкт</th><th>Статус</th><th>Прорахунок</th><th></th>
+    </tr></thead><tbody>`;
+  for(const l of recent){
+    const m=stMeta(l.status);
+    h+=`<tr><td class="num">${esc(l.num)}</td><td><strong>${esc(l.name)}</strong></td>
+      <td class="sub">${esc(l.zk)}</td><td><span class="pill ${m[2]}">${m[1]}</span></td>
+      <td class="num">${l.quoteSum?money(Number(l.quoteSum)):'—'}</td>
+      <td><button class="icon" data-edit="${l.id}" title="Відкрити">✎</button></td></tr>`;
+  }
+  return h+`</tbody></table></div></div></div>`;
+}
+
+function visible(){
+  let r=S.leads.filter(l=>{
+    if(filters.status&&l.status!==filters.status) return false;
+    if(filters.source&&l.source!==filters.source) return false;
+    if(filters.shop&&l.shop!==filters.shop) return false;
+    if(filters.q){const q=filters.q.toLowerCase();
+      if(![l.name,l.phone,l.zk,l.note,l.num].join(' ').toLowerCase().includes(q)) return false;}
+    return true;
+  });
+  const k=sort.k;
+  r.sort((a,b)=>{
+    if(k==='comm') return (comm(a)-comm(b))*sort.d;
+    if(k==='quoteSum') return ((Number(a.quoteSum)||0)-(Number(b.quoteSum)||0))*sort.d;
+    return String(a[k]||'').localeCompare(String(b[k]||''),'uk')*sort.d;
+  });
+  if(k==='nextDate') r.sort((a,b)=>(isOpen(a)?0:1)-(isOpen(b)?0:1));
+  return r;
+}
+const sortTh=(k,t)=>`<th class="sortable" data-sort="${k}">${t}${sort.k===k?(sort.d>0?' ↑':' ↓'):''}</th>`;
+
+function viewLeads(){
+  let h=cardsHTML();
+  h+=`<div class="panel"><div class="panel-b"><div class="filters">
+    <div><label>Статус</label><select id="fStatus"><option value="">Усі</option>
+      ${STATUSES.map(s=>`<option value="${s[0]}" ${filters.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></div>
+    <div><label>Джерело</label><select id="fSource"><option value="">Усі</option>
+      ${SOURCES.map(s=>`<option ${filters.source===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+    <div><label>Магазин</label><select id="fShop"><option value="">Усі</option>
+      ${S.shops.map(s=>`<option ${filters.shop===s?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
+    <div style="flex:1;min-width:200px"><label>Пошук</label>
+      <input id="fQ" value="${esc(filters.q)}" placeholder="ім'я, телефон, ЖК, нотатка"></div>
+    <div style="min-width:auto"><button class="sm" id="fClear">Скинути</button></div>
+  </div></div>`;
+
+  const rows=visible();
+  if(!rows.length) return h+`<div class="empty"><strong>Нічого не знайдено</strong>
+    Змініть фільтри або додайте лід.</div></div>`;
+
+  h+=`<div class="panel-b flush"><div class="wrap"><table><thead><tr>
+    ${sortTh('num','№')}${sortTh('name','Клієнт')}${sortTh('zk','Об\'єкт')}
+    <th>Товар</th>${sortTh('quoteSum','Прорахунок')}${sortTh('status','Статус')}
+    ${sortTh('source','Джерело')}<th>Магазин</th>${sortTh('nextDate','Наступний крок')}
+    ${sortTh('comm','Відсоток')}<th></th></tr></thead><tbody>`;
+  for(const l of rows){
+    const m=stMeta(l.status), d=days(l.nextDate);
+    const over=d!==null&&d>=0&&isOpen(l);
+    h+=`<tr class="${over?'row-due':''}">
+      <td class="num">${esc(l.num)}</td>
+      <td><strong>${esc(l.name)}</strong><div class="sub">${esc(l.phone)}</div></td>
+      <td>${esc(l.zk)}<div class="sub">${l.area?esc(l.area)+' м²':''}</div></td>
+      <td class="sub">${esc(l.goods)}${l.doors?' · '+esc(l.doors)+' шт':''}</td>
+      <td class="num">${l.quoteSum?money(Number(l.quoteSum)):'—'}</td>
+      <td><span class="pill ${m[2]}">${m[1]}</span></td>
+      <td class="sub">${esc(l.source)}</td>
+      <td class="sub">${esc(l.shop)||'—'}</td>
+      <td>${esc(l.nextStep)||'<span class="sub">—</span>'}
+        ${l.nextDate?`<div class="sub ${over?'due':''}">${esc(l.nextDate)}</div>`:''}</td>
+      <td class="num">${l.status==='won'?'<strong>'+money(comm(l))+'</strong>'+(l.paid?' ✓':''):'—'}</td>
+      <td style="white-space:nowrap">
+        <button class="icon" data-hand="${l.id}" title="Текст для менеджера">↗</button>
+        <button class="icon" data-edit="${l.id}" title="Редагувати">✎</button>
+        <button class="icon" data-del="${l.id}" title="Видалити">✕</button></td></tr>`;
+  }
+  return h+`</tbody></table></div></div></div>`;
+}
+
+function miniTable(arr,note){
+  if(!arr.length) return `<div class="empty" style="padding:26px">Порожньо</div>`;
+  let h=(note?`<div class="panel-b" style="padding-bottom:0"><p class="hint" style="margin:0 0 10px">${note}</p></div>`:'')
+    +`<div class="wrap"><table><thead><tr><th>№</th><th>Клієнт</th><th>Телефон</th>
+    <th>Об'єкт</th><th>Дія</th><th>Днів</th><th></th></tr></thead><tbody>`;
+  for(const l of arr){
+    const d=l.sentDate?days(l.sentDate):days(l.nextDate);
+    h+=`<tr><td class="num">${esc(l.num)}</td><td><strong>${esc(l.name)}</strong></td>
+      <td class="num sub">${esc(l.phone)}</td><td class="sub">${esc(l.zk)}</td>
+      <td>${esc(l.nextStep)||'подзвонити'}</td>
+      <td class="num ${d>=10?'due':''}">${d==null?'—':d}</td>
+      <td><button class="icon" data-hand="${l.id}">↗</button>
+          <button class="icon" data-edit="${l.id}">✎</button></td></tr>`;
+  }
+  return h+'</tbody></table></div>';
+}
+function viewToday(){
+  const blk=(t,arr,note)=>`<div class="panel"><div class="panel-h"><h3>${t}</h3>
+    <span class="spacer"></span><span class="sub">${arr.length}</span></div>
+    <div class="panel-b flush">${miniTable(arr,note)}</div></div>`;
+  return blk('На сьогодні',dueList())
+   + blk('Висять у магазині понад 10 днів',staleList(),
+       'Напишіть клієнту самі: «Вам уже дзвонили з магазину?» Це ловить і лінивого менеджера, і спробу обійти вас.')
+   + blk('Без наступного кроку',noNext(),'Такі ліди гинуть тихо. Поставте дату дії.')
+   + blk('Закріплення спливає',lockSoon(),'До кінця 90 днів лишилось менше двох тижнів.');
+}
+
+function viewMoney(){
+  const won=S.leads.filter(l=>l.status==='won');
+  const sum=a=>a.reduce((x,l)=>x+comm(l),0);
+  const paid=won.filter(l=>l.paid), unpaid=won.filter(l=>!l.paid);
+  let h=`<div class="cards">
+    <div class="card accent"><div class="k">Нараховано</div><div class="v">${money(sum(won))}</div></div>
+    <div class="card"><div class="k">Отримано</div><div class="v">${money(sum(paid))}</div></div>
+    <div class="card accent"><div class="k">Чекає виплати</div><div class="v">${money(sum(unpaid))}</div>
+      <div class="s">${unpaid.length} угод</div></div>
+    <div class="card"><div class="k">Виплатити партнерам</div><div class="v">${money(kpis().owed)}</div></div>
+  </div>`;
+  h+=`<div class="panel"><div class="panel-h"><h3>Закриті угоди</h3></div><div class="panel-b flush">`;
+  if(!won.length) h+='<div class="empty" style="padding:26px">Ще нема закритих угод</div>';
+  else{
+    h+=`<div class="wrap"><table><thead><tr><th>№</th><th>Клієнт</th><th>Магазин</th>
+      <th>Сума угоди</th><th>Ставка</th><th>Мій відсоток</th><th>Партнеру</th>
+      <th>Мені оплачено</th></tr></thead><tbody>`;
+    for(const l of won){
+      h+=`<tr><td class="num">${esc(l.num)}</td><td><strong>${esc(l.name)}</strong></td>
+        <td class="sub">${esc(l.shop)||'—'}</td>
+        <td class="num">${money(Number(l.dealSum)||Number(l.quoteSum)||0)}</td>
+        <td class="num">${Number(l.rate)||S.rate}%</td>
+        <td class="num"><strong>${money(comm(l))}</strong></td>
+        <td class="num sub">${partnerCut(l)?money(partnerCut(l)):'—'}</td>
+        <td><input type="checkbox" data-paid="${l.id}" ${l.paid?'checked':''}></td></tr>`;
+    }
+    h+='</tbody></table></div>';
+  }
+  return h+'</div></div>';
+}
+
+function viewPartners(){
+  const by={};
+  for(const l of S.leads){
+    const p=(l.partner||'').trim(); if(!p) continue;
+    by[p]=by[p]||{leads:0,won:0,earned:0,owe:0,paid:0};
+    by[p].leads++;
+    if(l.status==='won'){ by[p].won++; by[p].earned+=comm(l);
+      if(l.partnerPaid) by[p].paid+=partnerCut(l); else by[p].owe+=partnerCut(l); }
+  }
+  const rows=Object.entries(by).sort((a,b)=>b[1].earned-a[1].earned);
+  let h=`<div class="panel"><div class="panel-h"><h3>Хто приводить клієнтів</h3></div>
+    <div class="panel-b flush">`;
+  if(!rows.length) h+=`<div class="empty" style="padding:26px"><strong>Партнерів ще нема</strong>
+    Вкажіть у картці ліда, хто його дав, і скільки відсотків своєї комісії ви йому платите.</div>`;
+  else{
+    h+=`<div class="wrap"><table><thead><tr><th>Партнер</th><th>Лідів</th><th>Угод</th>
+      <th>Мій заробіток з них</th><th>Виплачено</th><th>Борг партнеру</th></tr></thead><tbody>`;
+    for(const [p,d] of rows)
+      h+=`<tr><td><strong>${esc(p)}</strong></td><td class="num">${d.leads}</td>
+        <td class="num">${d.won}</td><td class="num">${money(d.earned)}</td>
+        <td class="num sub">${money(d.paid)}</td>
+        <td class="num ${d.owe?'due':''}">${money(d.owe)}</td></tr>`;
+    h+='</tbody></table></div>';
+  }
+  h+='</div></div>';
+  const owing=S.leads.filter(l=>l.status==='won'&&l.partner&&!l.partnerPaid&&partnerCut(l)>0);
+  if(owing.length){
+    h+=`<div class="panel"><div class="panel-h"><h3>До виплати по угодах</h3></div><div class="panel-b flush">
+      <div class="wrap"><table><thead><tr><th>№</th><th>Партнер</th><th>Клієнт</th>
+      <th>Сума</th><th>Виплачено</th></tr></thead><tbody>`;
+    for(const l of owing)
+      h+=`<tr><td class="num">${esc(l.num)}</td><td><strong>${esc(l.partner)}</strong></td>
+        <td class="sub">${esc(l.name)}</td><td class="num">${money(partnerCut(l))}</td>
+        <td><input type="checkbox" data-ppaid="${l.id}"></td></tr>`;
+    h+=`</tbody></table></div></div>
+      <div class="panel-b"><p class="hint">Платіть швидко і без нагадувань — це купує наступні десять лідів від того ж прораба.</p></div></div>`;
+  }
+  return h;
+}
+
+function viewStats(){
+  const bySrc={}, byShop={};
+  for(const l of S.leads){
+    const s=l.source||'Інше';
+    (bySrc[s]=bySrc[s]||{all:0,sent:0,won:0,earned:0}).all++;
+    if(isSent(l)) bySrc[s].sent++;
+    if(l.status==='won'){bySrc[s].won++; bySrc[s].earned+=comm(l);}
+    if(l.shop){
+      (byShop[l.shop]=byShop[l.shop]||{sent:0,won:0,sum:0});
+      if(isSent(l)) byShop[l.shop].sent++;
+      if(l.status==='won'){byShop[l.shop].won++; byShop[l.shop].sum+=comm(l);}
+    }
+  }
+  const src=Object.entries(bySrc).sort((a,b)=>b[1].earned-a[1].earned);
+  let h=`<div class="panel"><div class="panel-h"><h3>Що приносить гроші</h3></div><div class="panel-b flush">`;
+  if(!src.length) h+='<div class="empty" style="padding:26px">Нема даних</div>';
+  else{
+    h+=`<div class="wrap"><table><thead><tr><th>Джерело</th><th>Лідів</th><th>Передано</th>
+      <th>Купили</th><th>Конверсія</th><th>Зароблено</th></tr></thead><tbody>`;
+    for(const [s,d] of src){
+      const c=d.sent?Math.round(d.won/d.sent*100):0;
+      h+=`<tr><td><strong>${esc(s)}</strong></td><td class="num">${d.all}</td>
+        <td class="num">${d.sent}</td><td class="num">${d.won}</td>
+        <td class="num">${c}%<span class="bar" style="width:76px;display:inline-block;vertical-align:middle;margin-left:6px"><i style="width:${c}%"></i></span></td>
+        <td class="num"><strong>${money(d.earned)}</strong></td></tr>`;
+    }
+    h+='</tbody></table></div>';
+  }
+  h+=`</div><div class="panel-b"><p class="hint">Раз на місяць вимикайте джерело без жодної угоди і додавайте одне нове. Більше одного за раз — і жодне не буде відпрацьоване до кінця.</p></div></div>`;
+
+  const shops=Object.entries(byShop);
+  h+=`<div class="panel"><div class="panel-h"><h3>Як закривають магазини</h3></div><div class="panel-b">`;
+  if(!shops.length) h+='<div class="empty" style="padding:22px">Нема даних</div>';
+  else{
+    for(const [s,d] of shops){
+      const c=d.sent?Math.round(d.won/d.sent*100):0;
+      h+=`<div class="row-split"><span><strong>${esc(s)}</strong></span>
+        <span style="flex:1;max-width:320px;display:block"><span class="bar"><i style="width:${c}%"></i></span></span>
+        <span class="num">${d.won} з ${d.sent} · <strong>${c}%</strong> · ${money(d.sum)}</span></div>`;
+    }
+    h+='<p class="hint">Великий розрив між магазинами означає, що проблема не в лідах, а в менеджері. Це аргумент і для торгу за відсоток, і для зміни партнера.</p>';
+  }
+  return h+'</div></div>';
+}
+
+function viewSettings(){
+  return `<div class="panel"><div class="panel-h"><h3>Ставка та магазини</h3></div><div class="panel-b">
+    <div class="grid">
+      <div><label>Базова ставка, %</label><input id="setRate" type="number" step="0.5" min="0" max="50" value="${S.rate}"></div>
+      <div style="grid-column:span 2"><label>Магазини-партнери, через кому</label>
+        <input id="setShops" value="${esc(S.shops.join(', '))}"></div>
+    </div>
+    <p class="hint">Базова ставка застосовується, якщо в картці ліда не вказано власну. Працюйте мінімум із двома магазинами: один партнер — це залежність, і він зріже відсоток.</p>
+    <div style="margin-top:12px"><button class="primary" id="setSave">Зберегти</button></div>
+  </div></div>
+
+  <div class="panel"><div class="panel-h"><h3>Дані</h3></div><div class="panel-b">
+    <div class="row-split"><span>Усього лідів: <strong>${S.leads.length}</strong>,
+      з них демонстраційних: <strong>${S.leads.filter(l=>l.demo).length}</strong></span>
+      <button class="sm" id="clrDemo">Видалити демо-ліди</button></div>
+    <div class="row-split"><span>Резервна копія всіх даних у CSV</span>
+      <button class="sm" id="setExport">Експорт</button></div>
+    <div class="row-split"><span>Очистити базу повністю</span>
+      <button class="sm" id="clrAll">Видалити все</button></div>
+    <p class="hint">Дані зберігаються лише в цьому браузері на цьому комп'ютері. Робіть експорт раз на тиждень.</p>
+  </div></div>
+
+  <div class="panel"><div class="panel-h"><h3>Правила, на яких тримається дохід</h3></div><div class="panel-b">
+    <div class="row-split"><span>Передавайте лід тільки письмово і вимагайте підтвердження прийняття</span></div>
+    <div class="row-split"><span>Закріплення ліда за магазином — 90 днів від дати передачі</span></div>
+    <div class="row-split"><span>Відсоток рахується від суми угоди, не від маржі магазину</span></div>
+    <div class="row-split"><span>Щопонеділка звіряйте статуси з кожним магазином за номерами лідів</span></div>
+    <div class="row-split"><span>Через 2 години після передачі питайте клієнта, чи йому подзвонили</span></div>
+  </div></div>`;
+}
+
+/* ---------- lead form ---------- */
+function openLead(id){
+  const l=id?S.leads.find(x=>x.id===id):null;
+  const d=l||{num:nextNum(),status:'new',date:today(),goods:'Двері',source:'Чат ЖК'};
+  const opt=(arr,v)=>arr.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('');
+  document.getElementById('dlgTitle').textContent=(l?'Лід №':'Новий лід №')+d.num;
+  document.getElementById('dlgBody').innerHTML=`
+    <fieldset><legend>Клієнт і об'єкт</legend><div class="grid">
+      <div><label>Ім'я</label><input id="f_name" value="${esc(d.name)}"></div>
+      <div><label>Телефон</label><input id="f_phone" value="${esc(d.phone)}"></div>
+      <div><label>ЖК / адреса</label><input id="f_zk" value="${esc(d.zk)}"></div>
+      <div><label>Площа, м²</label><input id="f_area" type="number" value="${esc(d.area)}"></div>
+    </div></fieldset>
+    <fieldset><legend>Потреба</legend><div class="grid">
+      <div><label>Товар</label><select id="f_goods">${opt(GOODS,d.goods)}</select></div>
+      <div><label>Дверей, шт</label><input id="f_doors" type="number" value="${esc(d.doors)}"></div>
+      <div><label>Стадія ремонту</label><input id="f_stage" value="${esc(d.stage)}" placeholder="стяжка готова"></div>
+      <div><label>Бюджет і термін</label><input id="f_budget" value="${esc(d.budget)}" placeholder="до 85 тис., цього тижня"></div>
+    </div>
+    <div style="margin-top:12px"><label>Розміри прорізів і нотатки</label>
+      <textarea id="f_note">${esc(d.note)}</textarea></div></fieldset>
+    <fieldset><legend>Джерело</legend><div class="grid">
+      <div><label>Канал</label><select id="f_source">${opt(SOURCES,d.source)}</select></div>
+      <div><label>Партнер, що дав лід</label><input id="f_partner" value="${esc(d.partner)}" placeholder="Прораб Тарас"></div>
+      <div><label>Його частка від моєї комісії, %</label><input id="f_partnerPct" type="number" value="${esc(d.partnerPct)}" placeholder="20"></div>
+      <div><label>Виплачено партнеру</label><div style="padding-top:7px">
+        <input type="checkbox" id="f_partnerPaid" ${d.partnerPaid?'checked':''}></div></div>
+    </div></fieldset>
+    <fieldset><legend>Угода</legend><div class="grid">
+      <div><label>Статус</label><select id="f_status">
+        ${STATUSES.map(s=>`<option value="${s[0]}" ${d.status===s[0]?'selected':''}>${s[1]}</option>`).join('')}</select></div>
+      <div><label>Магазин</label><input id="f_shop" value="${esc(d.shop)}" list="shopList">
+        <datalist id="shopList">${S.shops.map(s=>`<option>${esc(s)}</option>`).join('')}</datalist></div>
+      <div><label>Менеджер</label><input id="f_manager" value="${esc(d.manager)}"></div>
+      <div><label>Дата заміру</label><input id="f_measureDate" type="date" value="${esc(d.measureDate)}"></div>
+      <div><label>Дата передачі</label><input id="f_sentDate" type="date" value="${esc(d.sentDate)}"></div>
+      <div><label>Сума прорахунку, ₴</label><input id="f_quoteSum" type="number" value="${esc(d.quoteSum)}"></div>
+      <div><label>Сума угоди, ₴</label><input id="f_dealSum" type="number" value="${esc(d.dealSum)}"></div>
+      <div><label>Моя ставка, %</label><input id="f_rate" type="number" step="0.5" value="${esc(d.rate)}" placeholder="${S.rate}"></div>
+      <div><label>Мені оплачено</label><div style="padding-top:7px">
+        <input type="checkbox" id="f_paid" ${d.paid?'checked':''}></div></div>
+    </div></fieldset>
+    <fieldset><legend>Наступний крок</legend><div class="grid">
+      <div style="grid-column:span 2"><label>Що зробити</label>
+        <input id="f_nextStep" value="${esc(d.nextStep)}" placeholder="подзвонити, нагадати менеджеру"></div>
+      <div><label>Коли</label><input id="f_nextDate" type="date" value="${esc(d.nextDate)}"></div>
+    </div></fieldset>
+    ${l&&l.log&&l.log.length?`<fieldset><legend>Історія</legend><div class="log">
+      ${l.log.map(e=>`<div><b>${esc(e.d)}</b> — ${esc(e.t)}</div>`).join('')}</div></fieldset>`:''}
+    ${l&&l.sentDate?`<p class="hint">Закріплення за магазином спливає ${
+      new Date(Date.parse(l.sentDate)+LOCK_DAYS*864e5).toISOString().slice(0,10)} (${LOCK_DAYS} днів від передачі).</p>`:''}`;
+
+  const dlg=document.getElementById('dlg');
+  dlg.returnValue=''; dlg.showModal();
+  dlg.onclose=()=>{
+    if(dlg.returnValue!=='save') return;
+    const g=k=>{const e=document.getElementById('f_'+k);return e?e.value:'';};
+    const c=k=>{const e=document.getElementById('f_'+k);return e?e.checked:false;};
+    const prev=l?l.status:null;
+    const rec={id:l?l.id:uid(),num:d.num,date:d.date||today(),demo:l?l.demo:false,
+      log:l&&l.log?l.log:[{d:today(),t:'Лід створено'}]};
+    ['name','phone','zk','area','goods','doors','source','partner','partnerPct','stage',
+     'budget','quoteSum','shop','manager','status','measureDate','sentDate','dealSum',
+     'rate','nextStep','nextDate','note'].forEach(k=>rec[k]=g(k));
+    rec.paid=c('paid'); rec.partnerPaid=c('partnerPaid');
+    if(rec.status==='sent'&&!rec.sentDate) rec.sentDate=today();
+    if(rec.status==='measured'&&!rec.measureDate) rec.measureDate=today();
+    if(prev&&prev!==rec.status) logAdd(rec,'Статус: '+stMeta(prev)[1]+' → '+stMeta(rec.status)[1]);
+    if(!l) logAdd(rec,'Джерело: '+rec.source);
+    if(l) S.leads=S.leads.map(x=>x.id===l.id?rec:x); else S.leads.push(rec);
+    save(); render();
+  };
+}
+
+/* ---------- handover ---------- */
+function handover(id){
+  const l=S.leads.find(x=>x.id===id); if(!l) return;
+  const t=[`ЛІД #${l.num} · ${new Date().toLocaleDateString('uk-UA')}`,'',
+    `Клієнт: ${l.name||'—'}`,`Телефон: ${l.phone||'—'}`,
+    `Об'єкт: ${l.zk||'—'}${l.area?', '+l.area+' м²':''}`,'','Потреба:',
+    `— ${l.goods||'—'}${l.doors?': '+l.doors+' шт.':''}`, l.note||'','',
+    `Бюджет і термін: ${l.budget||'—'}`,`Стадія ремонту: ${l.stage||'—'}`,
+    l.quoteSum?`Мій прорахунок: ${money(Number(l.quoteSum))}`:'',
+    l.measureDate?`Замір зроблено ${l.measureDate}, фото та ескіз у вкладенні`:'Замір ще не робив',
+    '','Прошу підтвердити прийняття ліда.'].filter(x=>x!=='').join('\n');
+  show('Передача ліда №'+l.num, '<pre>'+esc(t)+'</pre>'+
+    '<p class="hint">Надсилайте тільки письмово. Без підтвердження прийняття лід вважайте непереданим — і телефонуйте клієнту самі.</p>',
+    ()=>{ try{navigator.clipboard.writeText(t);}catch(e){}
+      if(['new','measured'].includes(l.status)){
+        l.status='sent'; l.sentDate=l.sentDate||today();
+        logAdd(l,'Передано в магазин'+(l.shop?' ('+l.shop+')':'')); save(); render(); } });
+}
+function show(title,bodyHTML,onCopy){
+  document.getElementById('dlg2Title').textContent=title;
+  document.getElementById('dlg2Body').innerHTML=bodyHTML;
+  const d2=document.getElementById('dlg2');
+  d2.returnValue='';
+  d2.onclose=()=>{ if(d2.returnValue==='copy'&&onCopy) onCopy(); };
+  d2.showModal();
+}
+
+/* ---------- csv ---------- */
+const FIELDS=['num','date','name','phone','zk','area','goods','doors','source','partner',
+  'partnerPct','partnerPaid','stage','budget','quoteSum','shop','manager','status',
+  'measureDate','sentDate','dealSum','rate','nextStep','nextDate','note','paid'];
+function csvText(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  return '\ufeff'+[FIELDS.join(','),...S.leads.map(l=>FIELDS.map(f=>q(l[f])).join(','))].join('\n');
+}
+async function exportCSV(){
+  const text=csvText();
+  let dl=null; try{ dl=await claude.use('downloads'); }catch(e){}
+  if(dl){ try{ await dl.save({filename:'lidbord-'+today()+'.csv',data:text}); return; }catch(e){} }
+  show('Дані у форматі CSV','<pre>'+esc(text.replace(/^\ufeff/,''))+'</pre>'+
+    '<p class="hint">Скопіюйте і вставте в Google Таблиці.</p>',
+    ()=>{ try{navigator.clipboard.writeText(text);}catch(e){} });
+}
+function importCSV(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.csv,text/csv';
+  inp.onchange=()=>{ const f=inp.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+      const rows=parseCSV(String(r.result).replace(/^\ufeff/,''));
+      const head=rows.shift().map(x=>x.trim());
+      let n=0;
+      for(const row of rows){
+        if(!row.length||row.every(c=>!c)) continue;
+        const o={id:uid(),log:[{d:today(),t:'Імпортовано з файлу'}]};
+        head.forEach((h,i)=>o[h]=row[i]);
+        o.paid=o.paid==='true'; o.partnerPaid=o.partnerPaid==='true';
+        if(!o.num) o.num=nextNum();
+        S.leads.push(o); n++;
+      }
+      save(); render(); alert('Додано лідів: '+n);
+    }catch(e){ alert('Не вдалося прочитати файл. Потрібен CSV, експортований цим додатком.'); } };
+    r.readAsText(f); };
+  inp.click();
+}
+function parseCSV(text){
+  const out=[]; let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'&&text[i+1]==='"'){cell+='"';i++;} else if(c==='"') q=false; else cell+=c; }
+    else{ if(c==='"') q=true;
+      else if(c===','){row.push(cell);cell='';}
+      else if(c==='\n'){row.push(cell);out.push(row);row=[];cell='';}
+      else if(c!=='\r') cell+=c; } }
+  if(cell||row.length){row.push(cell);out.push(row);}
+  return out;
+}
+
+/* ---------- bind ---------- */
+function bind(){
+  const el=id=>document.getElementById(id);
+  const all=(sel,ev,fn)=>document.querySelectorAll(sel).forEach(e=>e.addEventListener(ev,fn));
+  const set=(id,k)=>{const e=el(id); if(e) e.onchange=ev=>{filters[k]=ev.target.value;render();};};
+  set('fStatus','status'); set('fSource','source'); set('fShop','shop');
+  const q=el('fQ');
+  if(q) q.oninput=ev=>{ filters.q=ev.target.value; const p=ev.target.selectionStart;
+    render(); const n=el('fQ'); if(n){n.focus();n.setSelectionRange(p,p);} };
+  if(el('fClear')) el('fClear').onclick=()=>{filters={status:'',source:'',shop:'',q:''};render();};
+  all('[data-sort]','click',e=>{ const k=e.currentTarget.dataset.sort;
+    sort = sort.k===k?{k,d:-sort.d}:{k,d:1}; render(); });
+  all('[data-edit]','click',e=>openLead(e.currentTarget.dataset.edit));
+  all('[data-hand]','click',e=>handover(e.currentTarget.dataset.hand));
+  all('[data-del]','click',e=>{ const id=e.currentTarget.dataset.del;
+    const l=S.leads.find(x=>x.id===id);
+    if(confirm('Видалити лід №'+(l?l.num:'')+'? Дію не скасувати.')){
+      S.leads=S.leads.filter(x=>x.id!==id); save(); render(); } });
+  all('[data-paid]','change',e=>{ const l=S.leads.find(x=>x.id===e.currentTarget.dataset.paid);
+    if(l){ l.paid=e.currentTarget.checked; logAdd(l,l.paid?'Відсоток отримано':'Позначено як неоплачений');
+      save(); render(); } });
+  all('[data-ppaid]','change',e=>{ const l=S.leads.find(x=>x.id===e.currentTarget.dataset.ppaid);
+    if(l){ l.partnerPaid=e.currentTarget.checked; logAdd(l,'Виплачено партнеру'); save(); render(); } });
+  if(el('setSave')) el('setSave').onclick=()=>{
+    S.rate=Number(el('setRate').value)||0;
+    S.shops=el('setShops').value.split(',').map(x=>x.trim()).filter(Boolean);
+    save(); render(); };
+  if(el('setExport')) el('setExport').onclick=()=>exportCSV();
+  if(el('clrDemo')) el('clrDemo').onclick=()=>{
+    if(confirm('Видалити всі демонстраційні ліди?')){
+      S.leads=S.leads.filter(l=>!l.demo); save(); render(); } };
+  if(el('clrAll')) el('clrAll').onclick=()=>{
+    if(confirm('Видалити ВСІ ліди без можливості відновлення?')){
+      S.leads=[]; save(); render(); } };
+}
+document.getElementById('btnNew').onclick=()=>openLead(null);
+document.getElementById('btnExport').onclick=()=>exportCSV();
+document.getElementById('btnImport').onclick=importCSV;
+
+load(); render();
+</script>
+</body>
+</html>
